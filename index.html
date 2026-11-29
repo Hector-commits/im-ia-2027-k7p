@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<script>document.documentElement.classList.add('js')</script>
+<title>IA en IM: propuesta para 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --paper:#F5F6F2; --surface:#FFFFFF; --ink:#1A2332; --muted:#5A6576; --line:#D7DBE1;
+  --blue:#2B4BD1; --blue-soft:rgba(43,75,209,.08); --blue-line:rgba(43,75,209,.35);
+  --carbon:#FBF3CC; --carbon-edge:#E6D893; --mark:rgba(240,206,58,.55);
+  --sans:"Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#0F131A; --surface:#161B24; --ink:#E6EAF1; --muted:#9AA3B3; --line:#2A3140;
+    --blue:#8DA2FF; --blue-soft:rgba(141,162,255,.11); --blue-line:rgba(141,162,255,.45);
+    --carbon:#262318; --carbon-edge:#4A4428; --mark:rgba(214,186,64,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-snap-type:y proximity}
+@media (prefers-reduced-motion: no-preference){ html{scroll-behavior:smooth} }
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font:18px/1.55 var(--sans); font-optical-sizing:auto;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--blue); outline-offset:3px; border-radius:4px}
+
+/* Slides */
+.slide{
+  min-height:100svh; display:flex; align-items:center; scroll-snap-align:start;
+  padding:clamp(56px,9vh,104px) clamp(20px,6vw,96px);
+  padding-top:max(clamp(56px,9vh,104px), env(safe-area-inset-top,0px));
+}
+.slide + .slide{border-top:1px solid var(--line)}
+.wrap{width:100%; max-width:1160px; margin:0 auto}
+
+h1,h2,h3{margin:0; font-weight:720; letter-spacing:-.022em}
+h1{font-size:clamp(2.3rem,4.6vw,4rem); line-height:1.03; max-width:13ch}
+h2{font-size:clamp(1.9rem,3.4vw,2.9rem); line-height:1.08; max-width:22ch}
+h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
+.lede{font-size:clamp(1.15rem,1.7vw,1.4rem); line-height:1.4; color:var(--muted); margin:.6em 0 0; max-width:44ch}
+.meta{margin-top:2.2rem; font-size:.95rem; color:var(--muted)}
+
+/* Hero */
+.hero .wrap{display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:clamp(32px,5vw,80px); align-items:center}
+.hero h1 + .lede{color:var(--ink)}
+
+.recon{
+  display:grid; position:relative;
+  grid-template-columns:minmax(0,1fr) 40px minmax(0,1.12fr);
+  grid-template-rows:auto repeat(4,52px) auto;
+  font-size:15px; line-height:1.25;
+}
+.paper{grid-column:1; grid-row:1 / -1; position:relative; overflow:hidden;
+  background:var(--carbon); border:1px solid var(--carbon-edge); border-radius:3px}
+.paper::before{content:""; position:absolute; inset:0 0 auto 0; height:8px;
+  background:radial-gradient(circle at 6px 0, var(--paper) 3.5px, transparent 4px) 0 0 / 12px 8px repeat-x}
+.erp{grid-column:3; grid-row:1 / -1; background:var(--surface); border:1px solid var(--line); border-radius:12px}
+.scan{position:absolute; left:0; right:0; top:86%; height:2px; background:var(--blue);
+  box-shadow:0 0 12px 2px var(--blue-line); opacity:0}
+
+.h-al,.h-po{grid-row:1; position:relative; z-index:1; padding:24px 16px 12px}
+.h-al{grid-column:1; font-family:var(--mono); font-size:13px; font-weight:500}
+.h-po{grid-column:3; font-weight:650}
+.h-al small,.h-po small{display:block; font-weight:400; color:var(--muted); font-size:12.5px; margin-top:2px}
+.h-po small{font-family:var(--sans)}
+
+.r1{grid-row:2} .r2{grid-row:3} .r3{grid-row:4} .r4{grid-row:5}
+.al{grid-column:1; position:relative; z-index:1; margin:0 8px; padding:0 8px;
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  font-family:var(--mono); font-size:13.5px; border-radius:2px;
+  background-image:linear-gradient(var(--mark),var(--mark)); background-repeat:no-repeat;
+  background-position:left center; background-size:100% 64%}
+.conn{grid-column:2; position:relative; z-index:1; display:flex; align-items:center; padding-right:4px}
+.conn span{flex:1; height:2px; background:var(--blue); position:relative; transform-origin:left}
+.conn span::after{content:""; position:absolute; right:-4px; top:-3px; width:8px; height:8px; border-radius:50%; background:var(--blue)}
+.po{grid-column:3; position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1fr) auto 18px;
+  align-items:center; gap:12px; padding:0 16px; border-top:1px solid var(--line)}
+.po .q{color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+.al span:last-child{white-space:nowrap}
+.po small{display:block; color:var(--muted); font-size:12.5px; margin-top:2px}
+.tick{font-style:normal; font-weight:700; color:var(--blue); text-align:center}
+.f-al{grid-column:1; grid-row:6; position:relative; z-index:1; padding:14px 16px 20px;
+  font-family:var(--mono); font-size:12.5px; color:var(--muted)}
+.f-po{grid-column:3; grid-row:6; position:relative; z-index:1; padding:16px 16px 20px;
+  display:flex; justify-content:flex-end; border-top:1px solid var(--line)}
+.stamp{display:inline-block; color:var(--blue); border:2px solid var(--blue); outline:1px solid var(--blue);
+  outline-offset:2px; border-radius:4px; padding:6px 12px; font-weight:700; font-size:13.5px; transform:rotate(-5deg)}
+
+.claim-row{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-top:22px; flex-wrap:wrap}
+.claim{font-size:clamp(1.35rem,2.3vw,1.8rem); font-weight:700; letter-spacing:-.015em; margin:0}
+.claim-row p.src{margin:0; color:var(--muted); font-size:.95rem}
+.replay{font:inherit; font-size:.95rem; color:var(--blue); background:none; border:0; padding:0;
+  text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+
+/* The one orchestrated moment */
+.play .scan{animation:scan 1.7s ease-in-out .3s both}
+.play .al{animation:mark .35s ease-out both}
+.play .al.r1{animation-delay:.55s} .play .al.r2{animation-delay:.9s}
+.play .al.r3{animation-delay:1.25s} .play .al.r4{animation-delay:1.6s}
+.play .conn span{animation:draw .3s ease-out both}
+.play .conn.r1 span{animation-delay:2.1s} .play .conn.r2 span{animation-delay:2.3s}
+.play .conn.r3 span{animation-delay:2.5s} .play .conn.r4 span{animation-delay:2.7s}
+.play .tick{animation:pop .25s ease-out both}
+.play .po.r1 .tick{animation-delay:2.35s} .play .po.r2 .tick{animation-delay:2.55s}
+.play .po.r3 .tick{animation-delay:2.75s} .play .po.r4 .tick{animation-delay:2.95s}
+.play .po small{animation:fade .4s ease-out 2.9s both}
+.play .stamp{animation:stamp .45s cubic-bezier(.2,1.5,.4,1) 3.3s both}
+@keyframes scan{0%{top:14%;opacity:0}10%{opacity:1}85%{opacity:1}100%{top:86%;opacity:0}}
+@keyframes mark{from{background-size:0% 64%}}
+@keyframes draw{from{transform:scaleX(0)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+@keyframes fade{from{opacity:0}}
+@keyframes stamp{from{opacity:0;transform:rotate(-5deg) scale(1.7)}}
+@media (prefers-reduced-motion: reduce){
+  .recon *, .recon *::after{animation:none !important}
+  .replay{display:none}
+}
+
+/* Initiatives */
+.head{margin-bottom:clamp(28px,4vh,44px)}
+.ledger{width:100%; border-collapse:collapse; font-size:16.5px; line-height:1.4}
+.ledger th{text-align:left; font-weight:500; color:var(--muted); font-size:14px; padding:0 16px 10px 0; border-bottom:1px solid var(--ink)}
+.ledger td{padding:16px 16px 16px 0; border-bottom:1px solid var(--line); vertical-align:top}
+.ledger td:first-child{font-weight:680; white-space:nowrap}
+.ledger tr.lead-row td{padding-top:20px; padding-bottom:20px}
+.ledger tr.lead-row td:first-child{color:var(--blue)}
+.ledger .fact{display:block; color:var(--muted); font-size:14.5px; margin-top:4px}
+.tag{display:inline-block; font-size:13.5px; line-height:1; padding:6px 9px; border:1px solid var(--line);
+  border-radius:999px; margin:0 6px 6px 0; white-space:nowrap; background:var(--surface)}
+.tag.on{border-color:var(--blue); color:var(--blue); background:var(--blue-soft)}
+
+.shared{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(24px,4vw,56px); margin-top:clamp(28px,4vh,40px)}
+.shared h3{margin-bottom:.5em}
+.shared ul{margin:0; padding-left:1.1em}
+.shared li{margin:.25em 0}
+.shared p{margin:0}
+.so{margin-top:1rem; font-weight:650}
+
+
+/* Challenges */
+.retos td:first-child{font-size:1.2rem; white-space:normal; width:17%}
+.retos td:nth-child(2){color:var(--muted); width:33%}
+.retos ul{margin:.5em 0 0; padding-left:1.1em}
+.retos li{margin:.2em 0}
+.pre-m{display:none; font-weight:650; color:var(--ink)}
+.aside p + p{margin-top:1em}
+
+/* Layers */
+.layers-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,15rem); gap:clamp(24px,4vw,56px); align-items:start}
+.stack{display:grid; gap:10px}
+.layer{display:grid; grid-template-columns:minmax(0,14rem) minmax(0,1fr); gap:20px 32px;
+  padding:22px 24px; border:1px solid var(--line); border-radius:14px; background:var(--surface)}
+.layer.common{border-color:var(--blue); background:var(--blue-soft)}
+.layer p{margin:.35em 0 0; color:var(--muted); font-size:16px}
+.layer ul{margin:0; padding:0; list-style:none; font-size:16.5px}
+.layer li{margin:0 0 .45em}
+.layer li:last-child{margin-bottom:0}
+.layer .needs{margin-top:.8em; font-size:14.5px; color:var(--muted)}
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chips li{margin:0; padding:7px 12px; border:1px solid var(--blue-line); border-radius:999px; background:var(--surface); font-size:15px}
+.aside{font-size:16.5px; line-height:1.5; padding-left:18px; border-left:2px solid var(--line)}
+.aside p{margin:0}
+
+/* Roadmap */
+.road{display:grid; gap:12px 14px;
+  grid-template-columns:110px minmax(0,.8fr) minmax(0,1.25fr) 44px minmax(0,1.25fr);
+  grid-template-rows:auto auto auto auto auto auto}
+.rh{grid-row:1; font-weight:650; font-size:16px; padding-bottom:6px; border-bottom:1px solid var(--ink)}
+.lane{grid-column:1; align-self:center; font-weight:650; font-size:16px}
+.c-d{grid-column:2} .c-1{grid-column:3} .c-2{grid-column:5}
+.l-a{grid-row:2} .l-c{grid-row:3} .l-t{grid-row:4} .l-i{grid-row:5}
+.it{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:16px; line-height:1.35}
+.it .pre{display:none; color:var(--muted)}
+.gate{grid-column:4; grid-row:1 / 6; display:flex; flex-direction:column; align-items:center}
+.gate .dia{width:20px; height:20px; margin-top:2px; transform:rotate(45deg); border:2px solid var(--blue); background:var(--blue-soft); flex:none}
+.gate .rail{flex:1; width:0; border-left:2px dashed var(--blue); margin-top:6px}
+.gate-txt{grid-column:3 / 6; grid-row:6; text-align:center; padding-top:6px; font-size:16px}
+.gate-txt b{display:block; color:var(--blue); margin-bottom:2px}
+.gate-txt span{display:block}
+
+/* Decisions */
+.decide{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 clamp(24px,5vw,72px); margin:0}
+.decide div{padding:22px 0; border-top:1px solid var(--line)}
+.decide dt{font-size:1.45rem; font-weight:700; letter-spacing:-.015em}
+.decide dd{margin:.35em 0 0; color:var(--muted); max-width:38ch}
+
+/* Role */
+
+.role ul{margin:1.2rem 0 0; padding-left:1.1em; font-size:1.1rem}
+.role li{margin:.35em 0}
+.price{margin-top:2rem; padding:22px 24px; border-radius:14px; border:1px solid var(--blue); background:var(--blue-soft); font-size:1.15rem; line-height:1.5}
+.price p{margin:0}
+.sign{margin-top:2rem; font-size:1.1rem}
+.foot{margin-top:3rem; font-size:.9rem; color:var(--muted)}
+
+/* International */
+.intl{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(24px,4vw,64px)}
+.intl h3{margin-bottom:.6em}
+.intl ul{margin:0; padding-left:1.1em}
+.intl li{margin:.45em 0}
+
+/* Role */
+.nameplate{display:inline-block; margin:0 0 clamp(28px,4vh,44px); padding:22px 30px 26px;
+  border:3px solid var(--blue); outline:1.5px solid var(--blue); outline-offset:5px;
+  border-radius:8px; background:var(--blue-soft)}
+.np-label{margin:0 0 .35rem; font-size:.95rem; color:var(--muted)}
+.np-name{margin:0; font-size:1.3rem; font-weight:650}
+.np-title{margin:.15rem 0 0; font-size:clamp(2.6rem,6.5vw,5.2rem); line-height:1; font-weight:780; letter-spacing:-.03em; color:var(--blue)}
+.role-cols{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(24px,4vw,64px)}
+.role-cols h3{margin-bottom:.5em}
+.role-cols ul{margin:0; padding-left:1.1em; font-size:1.05rem}
+.role-cols p{margin:0; font-size:1.05rem}
+.price h3{margin-bottom:.5em}
+.price ul{margin:0; padding-left:1.1em}
+.price li{margin:.3em 0}
+
+
+/* Presenter controls */
+.ctrl{display:flex; align-items:center; gap:14px; margin-top:1.6rem; font-size:14px; color:var(--muted); flex-wrap:wrap}
+.ctrl button{font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:7px 14px; cursor:pointer}
+.ctrl button:hover{border-color:var(--blue)}
+@media (hover:none){ .ctrl{display:none} }
+.progress{position:fixed; top:0; left:0; right:0; height:3px; z-index:10; pointer-events:none}
+.progress span{display:block; height:100%; background:var(--blue); transform-origin:left; transform:scaleX(0)}
+
+/* Highlighter */
+.hl{color:var(--ink); background:none; background-image:linear-gradient(var(--mark),var(--mark));
+  background-repeat:no-repeat; background-position:0 88%; background-size:100% 55%;
+  padding:0 .08em; -webkit-box-decoration-break:clone; box-decoration-break:clone}
+
+/* Stamp feel for the title */
+.nameplate{position:relative; transform:rotate(-1deg)}
+.nameplate::after{content:""; position:absolute; inset:-11px; border:2px solid var(--blue); border-radius:13px; opacity:0; pointer-events:none}
+
+/* Motion: only when JS is on and the reader has not asked for less motion */
+@media (prefers-reduced-motion: no-preference){
+  .js .rv{opacity:0; transform:translateY(16px); transition:opacity .55s ease, transform .6s cubic-bezier(.2,.8,.2,1); transition-delay:calc(var(--i,0) * 110ms + 80ms)}
+  .js .in .rv{opacity:1; transform:none}
+
+  .js .hl{background-size:0% 55%; transition:background-size .8s cubic-bezier(.3,.7,.2,1) .7s}
+  .js .in .hl{background-size:100% 55%}
+
+  .js .ledger tbody tr{opacity:0; transform:translateY(10px); transition:opacity .45s ease, transform .5s ease}
+  .js .in .ledger tbody tr{opacity:1; transform:none}
+  .js .ledger tbody tr:nth-child(1){transition-delay:.3s}
+  .js .ledger tbody tr:nth-child(2){transition-delay:.42s}
+  .js .ledger tbody tr:nth-child(3){transition-delay:.54s}
+  .js .ledger tbody tr:nth-child(4){transition-delay:.66s}
+
+  .js .stack .layer{opacity:0; transform:translateY(34px); transition:opacity .5s ease, transform .7s cubic-bezier(.2,.9,.2,1)}
+  .js .in .stack .layer{opacity:1; transform:none}
+  .js .stack .layer:nth-child(3){transition-delay:.25s}
+  .js .stack .layer:nth-child(2){transition-delay:.55s}
+  .js .stack .layer:nth-child(1){transition-delay:.85s}
+
+  .js .road .rh,.js .road .it,.js .road .lane,.js .gate-txt{opacity:0; transform:translateY(10px); transition:opacity .45s ease, transform .5s ease}
+  .js .in .road .rh,.js .in .road .it,.js .in .road .lane,.js .in .gate-txt{opacity:1; transform:none}
+  .js .road .lane{transition-delay:.2s}
+  .js .road .c-d{transition-delay:.35s}
+  .js .road .c-1{transition-delay:.7s}
+  .js .road .c-1.l-c{transition-delay:.8s} .js .road .c-1.l-t{transition-delay:.9s} .js .road .c-1.l-i{transition-delay:1s}
+  .js .gate .dia{opacity:0; transform:rotate(45deg) scale(.3); transition:opacity .3s ease 1.15s, transform .4s cubic-bezier(.2,1.6,.4,1) 1.15s}
+  .js .in .gate .dia{opacity:1; transform:rotate(45deg)}
+  .js .gate .rail{transform:scaleY(0); transform-origin:top; transition:transform .7s ease 1.35s}
+  .js .in .gate .rail{transform:none}
+  .js .gate-txt{transition-delay:1.9s}
+  .js .road .c-2{transition-delay:2.2s}
+  .js .road .c-2.l-c{transition-delay:2.3s} .js .road .c-2.l-i{transition-delay:2.4s}
+
+  .js .nameplate{opacity:0; transform:rotate(-7deg) scale(1.4); transition:opacity .15s ease .3s, transform .55s cubic-bezier(.2,1.5,.35,1) .3s}
+  .js .in .nameplate{opacity:1; transform:rotate(-1deg)}
+  .js .in .nameplate::after{animation:ring .8s ease-out .75s both}
+  @keyframes ring{from{opacity:.7; transform:scale(.98)} to{opacity:0; transform:scale(1.14)}}
+}
+
+/* Section nav */
+.nav{position:fixed; right:18px; top:50%; transform:translateY(-50%); z-index:5;
+  display:flex; flex-direction:column; gap:6px}
+.nav a{display:flex; align-items:center; justify-content:flex-end; gap:10px; padding:4px 0;
+  text-decoration:none; color:var(--muted); font-size:13px}
+.nav a span{opacity:0; transition:opacity .15s}
+.nav a::after{content:""; width:14px; height:2px; background:var(--line); border-radius:2px; transition:width .2s, background .2s}
+.nav a:hover span,.nav a:focus-visible span{opacity:1}
+.nav a[aria-current="true"]::after{width:26px; background:var(--blue)}
+.nav a[aria-current="true"]{color:var(--ink)}
+
+/* Responsive */
+@media (max-width:1000px){
+  .nav{display:none}
+}
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr}
+  h1{max-width:16ch}
+  .layers-grid{grid-template-columns:1fr}
+  .layer{grid-template-columns:1fr; gap:12px}
+  .shared{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  body{font-size:17px}
+  .recon{grid-template-columns:minmax(0,.9fr) 18px minmax(0,1.1fr); grid-template-rows:auto repeat(4,minmax(58px,auto)) auto; font-size:13.5px}
+  .po small{font-size:11px}
+  .stamp{font-size:12px; padding:5px 9px}
+  .al{font-size:12px; margin:0 4px; padding:0 5px}
+  .po{padding:0 10px; gap:6px; grid-template-columns:minmax(0,1fr) auto 14px}
+  .h-al,.h-po{padding:22px 10px 10px}
+  .ledger thead{display:none}
+  .ledger tr{display:block; padding:14px 0; border-bottom:1px solid var(--line)}
+  .ledger td, .ledger tr.lead-row td{display:block; padding:3px 0; border:0}
+  .ledger td:first-child{white-space:normal; font-size:1.1rem}
+  .decide{grid-template-columns:1fr}
+  .pre-m{display:inline}
+  .intl,.role-cols{grid-template-columns:1fr}
+  .nameplate{padding:18px 20px 20px}
+  .retos td:first-child,.retos td:nth-child(2){width:auto}
+  .road{display:block}
+  .road .lane,.road .gate{display:none}
+  .road .rh{margin:22px 0 10px}
+  .road .rh:first-child{margin-top:0}
+  .road .it{margin-bottom:10px}
+  .it .pre{display:inline}
+  .gate-txt{text-align:left; margin:18px 0 4px; padding:14px 16px; border:1px dashed var(--blue); border-radius:10px}
+}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span id="prog"></span></div>
+
+<nav class="nav" aria-label="Secciones">
+  <a href="#inicio"><span>Inicio</span></a>
+  <a href="#donde-estamos"><span>Dónde estamos</span></a>
+  <a href="#que-resolver"><span>Qué resolver</span></a>
+  <a href="#planteamiento"><span>Planteamiento</span></a>
+  <a href="#internacional"><span>Internacional</span></a>
+  <a href="#calendario"><span>Calendario</span></a>
+  <a href="#decisiones"><span>Decisiones</span></a>
+  <a href="#propuesta"><span>Propuesta</span></a>
+</nav>
+
+<main>
+
+<section class="slide hero" id="inicio">
+  <div class="wrap">
+    <div class="rv" style="--i:0">
+      <h1>IA en IM: propuesta para 2027</h1>
+      <p class="lede">Cómo organizaría la IA en IM el año que viene.</p>
+      <p class="meta">Héctor Rodríguez, noviembre de 2026.</p>
+      <div class="ctrl">
+        <button type="button" id="fs">Pantalla completa</button>
+        <span>Pulsa las flechas ← y → para avanzar</span>
+      </div>
+    </div>
+
+    <figure style="margin:0">
+      <div class="recon play" id="recon" role="img" aria-label="Ejemplo: la IA lee un albarán de frutas y verduras y Business Central lo concilia línea a línea con el pedido de compra.">
+        <div class="paper" aria-hidden="true"><div class="scan"></div></div>
+        <div class="erp" aria-hidden="true"></div>
+
+        <div class="h-al" aria-hidden="true">Albarán 2381<small>Hortofrutícola del Miño</small></div>
+        <div class="h-po" aria-hidden="true">Pedido de compra<small>Business Central</small></div>
+
+        <div class="al r1" aria-hidden="true"><span>Tomate pera</span><span>10 kg</span></div>
+        <div class="conn r1" aria-hidden="true"><span></span></div>
+        <div class="po r1" aria-hidden="true"><span>Tomate pera</span><span class="q">10 kg</span><i class="tick">✓</i></div>
+
+        <div class="al r2" aria-hidden="true"><span>Lechuga iceberg</span><span>12 ud</span></div>
+        <div class="conn r2" aria-hidden="true"><span></span></div>
+        <div class="po r2" aria-hidden="true"><span>Lechuga iceberg</span><span class="q">12 ud</span><i class="tick">✓</i></div>
+
+        <div class="al r3" aria-hidden="true"><span>Pimiento rojo</span><span>5 kg</span></div>
+        <div class="conn r3" aria-hidden="true"><span></span></div>
+        <div class="po r3" aria-hidden="true"><span>Pimiento rojo<small>Llegan 5: normal en frescos</small></span><span class="q">6 kg</span><i class="tick">✓</i></div>
+
+        <div class="al r4" aria-hidden="true"><span>Aceite de oliva</span><span>6 l</span></div>
+        <div class="conn r4" aria-hidden="true"><span></span></div>
+        <div class="po r4" aria-hidden="true"><span>Aceite de oliva</span><span class="q">6 l</span><i class="tick">✓</i></div>
+
+        <div class="f-al" aria-hidden="true">Bultos: 4</div>
+        <div class="f-po" aria-hidden="true"><span class="stamp">Recepción conciliada</span></div>
+      </div>
+      <figcaption class="claim-row">
+        <p class="claim">La IA transcribe y el ERP decide.</p>
+        <p class="src">Así funciona Smart Receiving en producción. <button class="replay" type="button" id="replay">Ver otra vez</button></p>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide" id="donde-estamos">
+  <div class="wrap">
+    <div class="head rv" style="--i:0">
+      <h2>Dónde estamos</h2>
+      <p class="lede">Ya tenemos <mark class="hl">cuatro iniciativas de IA en marcha</mark>, cada una por su lado.</p>
+    </div>
+
+    <table class="ledger">
+      <thead><tr><th>Iniciativa</th><th>Qué hace</th><th>Quién</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr class="lead-row">
+          <td>Smart Receiving</td>
+          <td>Lee albaranes con IA y los concilia con el pedido de compra.<span class="fact">Más de 100 versiones y más de 400 pruebas automáticas desde enero.</span></td>
+          <td>Héctor, con el equipo en la app móvil</td>
+          <td><span class="tag on">En producción</span><span class="tag">AppSource en diciembre</span></td>
+        </tr>
+        <tr>
+          <td>BOM por recetas</td>
+          <td>Genera listas de materiales a partir de recetas.</td>
+          <td>Idea de Ángel; ideas y guía de Héctor; desarrollo de Rosa</td>
+          <td><span class="tag">MVP</span></td>
+        </tr>
+        <tr>
+          <td>Revisión de cierres PCF</td>
+          <td>Ayuda a revisar los cierres del conector PCF.</td>
+          <td>Luis, sobre el módulo de prompts distribuidos</td>
+          <td><span class="tag">En curso</span></td>
+        </tr>
+        <tr>
+          <td>Alexandría</td>
+          <td>Reúne el conocimiento interno de la empresa.</td>
+          <td>Alberto, con ideas de Luis y Héctor</td>
+          <td><span class="tag">Beta interna</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="shared rv" style="--i:3">
+      <div>
+        <h3>Lo que ya hemos decidido</h3>
+        <ul>
+          <li>Todos los programadores y arquitectos vamos a trabajar con Claude.</li>
+          <li>Smart Receiving pasa a BYOK (cada cliente pone sus propias claves de IA). La rama se sube la semana que viene.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Piezas compartidas</h3>
+        <p>El módulo de prompts distribuidos ya lo usa más de una iniciativa.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="que-resolver">
+  <div class="wrap">
+    <div class="head rv" style="--i:0">
+      <h2>Qué tenemos que resolver</h2>
+      <p class="lede">Más allá del día a día, veo tres temas.</p>
+    </div>
+
+    <table class="ledger retos">
+      <thead><tr><th>Tema</th><th>El riesgo</th><th>Lo que propongo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Coordinación</td>
+          <td><span class="pre-m">Riesgo: </span>Que cada iniciativa resuelva por su cuenta los prompts, los costes y la elección de modelos, y acabemos haciendo el mismo trabajo varias veces.</td>
+          <td><span class="pre-m">Propuesta: </span>Llevar las cuatro como una sola línea, con piezas compartidas y una persona que coordine.</td>
+        </tr>
+        <tr>
+          <td>Multimodelo</td>
+          <td><span class="pre-m">Riesgo: </span>Los modelos y los proveedores cambian cada pocos meses. Un cambio puede dejar parada Alexandría o subir el coste del BYOK a nuestros clientes.</td>
+          <td><span class="pre-m">Propuesta: </span>Una capa multimodelo para poder cambiar de modelo sin tocar cada app, probando cada cambio con casos reales antes de que llegue al cliente.</td>
+        </tr>
+        <tr>
+          <td>Valor</td>
+          <td><span class="pre-m">Riesgo: </span>Hacer lo mismo que todo el mundo, cuando Microsoft ya incluye agentes genéricos en Business Central.</td>
+          <td><span class="pre-m">Propuesta: </span>Antes de empezar algo, comprobar tres cosas: que conocemos el proceso mejor que una solución genérica, que el ERP puede validar lo que hace la IA y que el coste por uso cabe en lo que paga el cliente.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="slide" id="planteamiento">
+  <div class="wrap">
+    <div class="head rv" style="--i:0">
+      <h2>Cómo lo plantearía</h2>
+      <p class="lede">Como somos ISV, lo importante es que la IA llegue a todas nuestras apps <mark class="hl">sin empezar de cero en cada una</mark>.</p>
+    </div>
+
+    <div class="layers-grid">
+      <div class="stack">
+        <div class="layer">
+          <div><h3>Apps en AppSource</h3><p>Lo que vendemos.</p></div>
+          <div>
+            <ul>
+              <li><b>Smart Receiving:</b> el módulo de facturas y bajar el coste de IA por documento. Microsoft ya tiene su propio agente de facturas, así que el nuestro tiene que aprovechar lo que él no tiene: el albarán y el pedido ya conciliados.</li>
+              <li><b>BOM por recetas:</b> dentro de otra app de IM o por su cuenta, según lo que diga el mercado.</li>
+              <li><b>El resto del catálogo:</b> ir metiendo IA en las apps que ya vendemos.</li>
+            </ul>
+            <p class="needs">Hace falta tiempo de desarrollo protegido.</p>
+          </div>
+        </div>
+
+        <div class="layer common">
+          <div><h3>Capa común de IA</h3><p>Lo que comparten todas.</p></div>
+          <div>
+            <ul class="chips">
+              <li>Prompts distribuidos</li>
+              <li>BYOK</li>
+              <li>Cambio de modelo sin tocar cada app</li>
+              <li>Pruebas con casos reales</li>
+              <li>Control de coste por documento</li>
+            </ul>
+            <p class="needs">Hace falta alguien que la diseñe y la mantenga.</p>
+          </div>
+        </div>
+
+        <div class="layer">
+          <div><h3>Equipo</h3><p>Cómo trabajamos.</p></div>
+          <div>
+            <ul>
+              <li>Claude para todos los programadores y arquitectos.</li>
+              <li>Un método común: decidir antes de programar, tests primero y revisión humana de todo.</li>
+              <li>Herramientas internas que ya funcionan, como Alexandría y la revisión de cierres PCF.</li>
+            </ul>
+            <p class="needs">Hace falta tiempo para aprender el método.</p>
+          </div>
+        </div>
+      </div>
+
+      <aside class="aside rv" style="--i:4">
+        <p>Para programar usamos Claude. Dentro de las apps, cada caso con el modelo que mejor funcione, y con la posibilidad de cambiarlo.</p>
+        <p>Los proyectos siguen siendo donde probamos lo que luego pasa a producto.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="internacional">
+  <div class="wrap">
+    <div class="head rv" style="--i:0">
+      <h2>La salida internacional</h2>
+      <p class="lede">Es algo que IM lleva tiempo queriendo hacer. Con Smart Receiving en AppSource tenemos <mark class="hl">por primera vez un producto de IA</mark> a la vista de clientes de todo el mundo.</p>
+    </div>
+
+    <div class="intl rv" style="--i:1">
+      <div>
+        <h3>Lo que la IA facilita</h3>
+        <ul>
+          <li>Traducir la interfaz y la documentación, y mantenerlas al día con cada versión.</li>
+          <li>Un asistente de ayuda que conteste en el idioma del usuario. El de Smart Receiving ya se alimenta de la documentación.</li>
+          <li>Leer albaranes y facturas de otros países. Los prompts de Smart Receiving ya están en inglés.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Lo que puedo aportar</h3>
+        <ul>
+          <li>Apoyo a los despliegues internacionales de nuestras apps.</li>
+          <li>Abrir y cuidar alianzas con partners de otros países.</li>
+          <li>Experiencia de trabajo en Nueva Zelanda, Reino Unido, Argentina y Perú, y en equipos internacionales.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="calendario">
+  <div class="wrap">
+    <div class="head rv" style="--i:0">
+      <h2>Calendario</h2>
+      <p class="lede">La segunda mitad del año depende de tener antes dos cosas: la capa multimodelo funcionando y tiempo reservado para coordinar.</p>
+    </div>
+
+    <div class="road">
+      <div class="rh c-d">Diciembre de 2026</div>
+      <div class="it l-a c-d"><span class="pre">Apps: </span>Smart Receiving en AppSource</div>
+      <div class="it l-c c-d"><span class="pre">Capa común: </span>BYOK en Smart Receiving</div>
+      <div class="it l-t c-d"><span class="pre">Equipo: </span>Claude para todo el equipo técnico</div>
+
+      <div class="rh c-1">Enero a junio de 2027</div>
+      <div class="it l-a c-1"><span class="pre">Apps: </span>Módulo de facturas y decidir dónde va BOM por recetas</div>
+      <div class="it l-c c-1"><span class="pre">Capa común: </span>Capa multimodelo con pruebas sobre casos reales</div>
+      <div class="it l-t c-1"><span class="pre">Equipo: </span>Método común, empezando por el MVP de recetas</div>
+      <div class="it l-i c-1"><span class="pre">Internacional: </span>Smart Receiving en inglés: interfaz, documentación y asistente</div>
+
+      <div class="gate" aria-hidden="true"><div class="dia"></div><div class="rail"></div></div>
+      <div class="gate-txt">
+        <b>Antes de pasar a la segunda mitad</b>
+        <span>Capa multimodelo funcionando.</span>
+        <span>Tiempo reservado para coordinar.</span>
+      </div>
+
+      <div class="rh c-2">Julio a diciembre de 2027</div>
+      <div class="it l-a c-2"><span class="pre">Apps: </span>IA en otras apps del catálogo</div>
+      <div class="it l-c c-2"><span class="pre">Capa común: </span>Todas las iniciativas sobre la capa común</div>
+      <div class="it l-i c-2"><span class="pre">Internacional: </span>Primeros clientes y partners fuera de España</div>
+
+      <div class="lane l-a">Apps</div>
+      <div class="lane l-c">Capa común</div>
+      <div class="lane l-t">Equipo</div>
+      <div class="lane l-i">Internacional</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="decisiones">
+  <div class="wrap">
+    <div class="head rv" style="--i:0">
+      <h2>Lo que tendríais que decidir</h2>
+      <p class="lede">Para poder arrancar en enero.</p>
+    </div>
+    <dl class="decide rv" style="--i:1">
+      <div><dt>Prioridades</dt><dd>En qué iniciativas seguimos, dónde va BOM por recetas y qué peso tiene la IA en el plan de producto.</dd></div>
+      <div><dt>Personas</dt><dd>Quién dedica tiempo a la IA y cuánto.</dd></div>
+      <div><dt>Inversión</dt><dd>Cuánto ponemos en la capa común y cómo evitamos que suba el coste del BYOK a los clientes.</dd></div>
+      <div><dt>Coordinación</dt><dd>Quién lleva la línea de IA y la salida internacional, y con qué dedicación.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="slide role" id="propuesta">
+  <div class="wrap">
+    <div class="nameplate">
+      <p class="np-label">Propuesta de rol</p>
+      <p class="np-name">Héctor Rodríguez</p>
+      <h2 class="np-title">Lead AI Architect</h2>
+    </div>
+
+    <div class="role-cols rv" style="--i:2">
+      <div>
+        <h3>Qué haría</h3>
+        <ul>
+          <li>Coordinar las iniciativas de IA como una sola línea.</li>
+          <li>Diseñar y mantener la capa multimodelo.</li>
+          <li>Decidir con vosotros dónde nos aporta valor la IA.</li>
+          <li>Apoyar los despliegues internacionales y las alianzas con partners de fuera.</li>
+          <li>Compartir know-how en redes y hacer de evangelista técnico de nuestros productos.</li>
+          <li>Acompañar a quien se sume, como en el MVP de recetas.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Lo que nos jugamos</h3>
+        <p>Microsoft ya mete agentes de IA de serie en Business Central y cada vez más apps van a traer IA. Si no tenemos una línea propia y bien coordinada, acabaremos compitiendo con lo que Microsoft regala. Y la salida internacional pasa por tener productos de IA fuertes en AppSource.</p>
+      </div>
+    </div>
+
+    <div class="price rv" style="--i:3">
+      <h3>Lo que necesito para hacerlo bien</h3>
+      <ul>
+        <li>Que el rol y el título sean oficiales desde enero.</li>
+        <li>Tiempo reservado cada semana para coordinar, aparte del desarrollo.</li>
+        <li>Vuestro visto bueno explícito para usar las marcas de IM y de nuestros productos en mis publicaciones, y para aparecer como autor técnico de hitos como la salida de Smart Receiving a AppSource.</li>
+        <li>Que en la revisión de febrero el sueldo se ajuste al nuevo rol.</li>
+      </ul>
+    </div>
+    <p class="sign rv" style="--i:4">Lo hablamos la semana que viene.<br>Héctor</p>
+    <p class="foot">Documento interno de IM Projects, noviembre de 2026.</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function(){
+  // Replay the reconciliation
+  var recon = document.getElementById('recon');
+  var btn = document.getElementById('replay');
+  if (btn && recon) btn.addEventListener('click', function(){
+    recon.classList.remove('play'); void recon.offsetWidth; recon.classList.add('play');
+  });
+
+  // Reveal each slide once as it comes into view
+  if ('IntersectionObserver' in window){
+    var seen = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); seen.unobserve(e.target); } });
+    }, {threshold:.18});
+    document.querySelectorAll('.slide').forEach(function(sl){ seen.observe(sl); });
+  } else {
+    document.querySelectorAll('.slide').forEach(function(sl){ sl.classList.add('in'); });
+  }
+
+  // Scroll progress
+  var prog = document.getElementById('prog');
+  function onScroll(){
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    if (prog) prog.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ')';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  // Full screen for presenting
+  var fs = document.getElementById('fs');
+  var root = document.documentElement;
+  if (fs){
+    if (!root.requestFullscreen){ fs.style.display = 'none'; }
+    else {
+      fs.addEventListener('click', function(){
+        if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen();
+      });
+      document.addEventListener('fullscreenchange', function(){
+        fs.textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
+      });
+    }
+  }
+
+  // Section nav state
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){
+          links.forEach(function(a){
+            if (a.getAttribute('href') === '#' + e.target.id) a.setAttribute('aria-current','true');
+            else a.removeAttribute('aria-current');
+          });
+        }
+      });
+    }, {threshold:.5});
+    slides.forEach(function(s){ io.observe(s); });
+  }
+
+  // Arrow keys move between slides
+  document.addEventListener('keydown', function(e){
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var y = window.scrollY + window.innerHeight * 0.3, i = 0;
+    slides.forEach(function(s, k){ if (s.offsetTop <= y) i = k; });
+    var next = e.key === 'ArrowRight' ? Math.min(i + 1, slides.length - 1) : Math.max(i - 1, 0);
+    slides[next].scrollIntoView({block:'start'});
+    e.preventDefault();
+  });
+})();
+</script>
+</body>
+</html>
