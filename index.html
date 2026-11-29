@@ -6,6 +6,13 @@
 <meta name="robots" content="noindex, nofollow">
 <script>document.documentElement.classList.add('js')</script>
 <title>IA en IM: propuesta para 2027</title>
+<meta name="description" content="Cómo organizaría la IA en IM el año que viene.">
+<meta property="og:title" content="IA en IM: propuesta para 2027">
+<meta property="og:description" content="Cómo organizaría la IA en IM el año que viene.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F5F6F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F131A" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232B4BD1'/%3E%3Cpath d='M9 16.5l4.6 4.6L23.5 11' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -13,16 +20,21 @@
 :root{
   color-scheme: light dark;
   --paper:#F5F6F2; --surface:#FFFFFF; --ink:#1A2332; --muted:#5A6576; --line:#D7DBE1;
-  --blue:#2B4BD1; --blue-soft:rgba(43,75,209,.08); --blue-line:rgba(43,75,209,.35);
+  --blue:#2B4BD1; --blue-soft:rgba(43,75,209,.08); --blue-line:rgba(43,75,209,.35); --blue-mark:rgba(43,75,209,.2);
   --carbon:#FBF3CC; --carbon-edge:#E6D893; --mark:rgba(240,206,58,.55);
+  --warn:#B4530C; --warn-soft:rgba(217,119,6,.13);
+  --lift:0 1px 2px rgba(26,35,50,.05), 0 18px 40px -22px rgba(26,35,50,.3);
+  --ease:cubic-bezier(.2,.8,.2,1);
   --sans:"Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark){
   :root{
     --paper:#0F131A; --surface:#161B24; --ink:#E6EAF1; --muted:#9AA3B3; --line:#2A3140;
-    --blue:#8DA2FF; --blue-soft:rgba(141,162,255,.11); --blue-line:rgba(141,162,255,.45);
+    --blue:#8DA2FF; --blue-soft:rgba(141,162,255,.11); --blue-line:rgba(141,162,255,.45); --blue-mark:rgba(141,162,255,.28);
     --carbon:#262318; --carbon-edge:#4A4428; --mark:rgba(214,186,64,.35);
+    --warn:#F2A65A; --warn-soft:rgba(242,166,90,.15);
+    --lift:0 1px 2px rgba(0,0,0,.35), 0 18px 40px -22px rgba(0,0,0,.75);
   }
 }
 *{box-sizing:border-box}
@@ -34,28 +46,45 @@ body{
   -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
   padding-bottom:env(safe-area-inset-bottom,0px);
 }
+::selection{background:var(--blue-mark)}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--blue); outline-offset:3px; border-radius:4px}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap}
+kbd{display:inline-block; min-width:1.8em; padding:3px 5px; font:500 .85em/1 var(--mono); text-align:center; color:var(--ink);
+  background:var(--surface); border:1px solid var(--line); border-bottom-width:2px; border-radius:5px}
 
 /* Slides */
 .slide{
-  min-height:100svh; display:flex; align-items:center; scroll-snap-align:start;
+  position:relative; min-height:100svh; display:flex; align-items:center; scroll-snap-align:start;
   padding:clamp(56px,9vh,104px) clamp(20px,6vw,96px);
   padding-top:max(clamp(56px,9vh,104px), env(safe-area-inset-top,0px));
 }
 .slide + .slide{border-top:1px solid var(--line)}
 .wrap{width:100%; max-width:1160px; margin:0 auto}
 
-h1,h2,h3{margin:0; font-weight:720; letter-spacing:-.022em}
+h1,h2,h3{margin:0; font-weight:720; letter-spacing:-.022em; text-wrap:balance}
 h1{font-size:clamp(2.3rem,4.6vw,4rem); line-height:1.03; max-width:13ch}
 h2{font-size:clamp(1.9rem,3.4vw,2.9rem); line-height:1.08; max-width:22ch}
 h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
+p,li,dd,td{text-wrap:pretty}
 .lede{font-size:clamp(1.15rem,1.7vw,1.4rem); line-height:1.4; color:var(--muted); margin:.6em 0 0; max-width:44ch}
 .meta{margin-top:2.2rem; font-size:.95rem; color:var(--muted)}
+.eyebrow{margin:0 0 1rem; font:500 13px/1 var(--mono); letter-spacing:.08em; color:var(--blue)}
+.eyebrow span{color:var(--muted)}
 
 /* Hero */
+.hero{isolation:isolate}
+.hero::before{content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(ellipse 48% 55% at 76% 52%, var(--blue-soft), transparent 70%),
+    radial-gradient(circle, var(--line) 1px, transparent 1.5px) 0 0 / 24px 24px;
+  -webkit-mask-image:radial-gradient(ellipse 60% 72% at 75% 52%, #000 25%, transparent 78%);
+          mask-image:radial-gradient(ellipse 60% 72% at 75% 52%, #000 25%, transparent 78%)}
 .hero .wrap{display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:clamp(32px,5vw,80px); align-items:center}
 .hero h1 + .lede{color:var(--ink)}
+.w{display:inline-block}
+.accent{color:var(--blue)}
+.demo{margin:0}
 
 .recon{
   display:grid; position:relative;
@@ -64,12 +93,18 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
   font-size:15px; line-height:1.25;
 }
 .paper{grid-column:1; grid-row:1 / -1; position:relative; overflow:hidden;
-  background:var(--carbon); border:1px solid var(--carbon-edge); border-radius:3px}
+  background:var(--carbon); border:1px solid var(--carbon-edge); border-radius:3px; box-shadow:var(--lift)}
 .paper::before{content:""; position:absolute; inset:0 0 auto 0; height:8px;
   background:radial-gradient(circle at 6px 0, var(--paper) 3.5px, transparent 4px) 0 0 / 12px 8px repeat-x}
-.erp{grid-column:3; grid-row:1 / -1; background:var(--surface); border:1px solid var(--line); border-radius:12px}
+.erp{grid-column:3; grid-row:1 / -1; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--lift)}
 .scan{position:absolute; left:0; right:0; top:86%; height:2px; background:var(--blue);
-  box-shadow:0 0 12px 2px var(--blue-line); opacity:0}
+  box-shadow:0 0 14px 3px var(--blue-line); opacity:0}
+
+.role-tag{grid-row:1; align-self:start; justify-self:end; position:relative; z-index:3; margin:-11px 10px 0 0;
+  padding:5px 9px; font:500 11.5px/1 var(--mono); letter-spacing:.02em; white-space:nowrap;
+  border-radius:999px; border:1px solid var(--blue-line); background:var(--surface); color:var(--blue)}
+.t-ia{grid-column:1}
+.t-erp{grid-column:3; background:var(--blue); border-color:var(--blue); color:var(--paper)}
 
 .h-al,.h-po{grid-row:1; position:relative; z-index:1; padding:24px 16px 12px}
 .h-al{grid-column:1; font-family:var(--mono); font-size:13px; font-weight:500}
@@ -92,6 +127,9 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 .al span:last-child{white-space:nowrap}
 .po small{display:block; color:var(--muted); font-size:12.5px; margin-top:2px}
 .tick{font-style:normal; font-weight:700; color:var(--blue); text-align:center}
+/* The one line that does not match: the AI flags it, the ERP applies its rule */
+.al.r3 span:last-child{padding:1px 6px; margin-right:-6px; border-radius:999px; box-shadow:0 0 0 1.5px var(--warn)}
+.po.r3 .q{color:var(--warn); background-color:var(--warn-soft); border-radius:6px; padding:2px 6px; margin:0 -6px}
 .f-al{grid-column:1; grid-row:6; position:relative; z-index:1; padding:14px 16px 20px;
   font-family:var(--mono); font-size:12.5px; color:var(--muted)}
 .f-po{grid-column:3; grid-row:6; position:relative; z-index:1; padding:16px 16px 20px;
@@ -101,31 +139,48 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 
 .claim-row{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-top:22px; flex-wrap:wrap}
 .claim{font-size:clamp(1.35rem,2.3vw,1.8rem); font-weight:700; letter-spacing:-.015em; margin:0}
+.claim mark{color:inherit; background:none; padding:0 .06em; background-repeat:no-repeat; background-position:0 88%; background-size:100% 50%;
+  -webkit-box-decoration-break:clone; box-decoration-break:clone}
+.claim .m-ia{background-image:linear-gradient(var(--mark),var(--mark))}
+.claim .m-erp{background-image:linear-gradient(var(--blue-mark),var(--blue-mark))}
 .claim-row p.src{margin:0; color:var(--muted); font-size:.95rem}
 .replay{font:inherit; font-size:.95rem; color:var(--blue); background:none; border:0; padding:0;
   text-decoration:underline; text-underline-offset:3px; cursor:pointer}
 
-/* The one orchestrated moment */
-.play .scan{animation:scan 1.7s ease-in-out .3s both}
-.play .al{animation:mark .35s ease-out both}
-.play .al.r1{animation-delay:.55s} .play .al.r2{animation-delay:.9s}
-.play .al.r3{animation-delay:1.25s} .play .al.r4{animation-delay:1.6s}
+/* The one orchestrated moment: paper arrives, AI transcribes, ERP decides, stamp */
+.play .paper,.play .h-al,.play .f-al{animation:place .6s var(--ease) both}
+.play .al{animation:place .6s var(--ease) both, mark .35s ease-out both}
+.play .al.r1{animation-delay:0s,.95s} .play .al.r2{animation-delay:0s,1.3s}
+.play .al.r3{animation-delay:0s,1.65s} .play .al.r4{animation-delay:0s,2s}
+.play .erp,.play .h-po,.play .po,.play .f-po{animation:place .6s var(--ease) .15s both}
+.play .scan{animation:scan 1.7s ease-in-out .7s both}
+.play .role-tag{animation:tag .45s var(--ease) both}
+.play .t-ia{animation-delay:.65s} .play .t-erp{animation-delay:2.4s}
 .play .conn span{animation:draw .3s ease-out both}
-.play .conn.r1 span{animation-delay:2.1s} .play .conn.r2 span{animation-delay:2.3s}
-.play .conn.r3 span{animation-delay:2.5s} .play .conn.r4 span{animation-delay:2.7s}
+.play .conn.r1 span{animation-delay:2.5s} .play .conn.r2 span{animation-delay:2.7s}
+.play .conn.r3 span{animation-delay:2.9s} .play .conn.r4 span{animation-delay:3.1s}
 .play .tick{animation:pop .25s ease-out both}
-.play .po.r1 .tick{animation-delay:2.35s} .play .po.r2 .tick{animation-delay:2.55s}
-.play .po.r3 .tick{animation-delay:2.75s} .play .po.r4 .tick{animation-delay:2.95s}
-.play .po small{animation:fade .4s ease-out 2.9s both}
-.play .stamp{animation:stamp .45s cubic-bezier(.2,1.5,.4,1) 3.3s both}
+.play .po.r1 .tick{animation-delay:2.75s} .play .po.r2 .tick{animation-delay:2.95s}
+.play .po.r4 .tick{animation-delay:3.35s} .play .po.r3 .tick{animation-delay:3.85s}
+.play .al.r3 span:last-child{animation:circle .45s var(--ease) 3.15s both}
+.play .po.r3 .q{animation:flag .4s ease-out 3.15s both}
+.play .po small{animation:fade .4s ease-out 3.45s both}
+.play .claim mark{animation:hl .75s cubic-bezier(.3,.7,.2,1) both}
+.play .claim .m-ia{animation-delay:1.1s} .play .claim .m-erp{animation-delay:3.9s}
+.play .stamp{animation:stamp .45s cubic-bezier(.2,1.5,.4,1) 4.2s both}
+@keyframes place{from{opacity:0; transform:translateY(14px)}}
 @keyframes scan{0%{top:14%;opacity:0}10%{opacity:1}85%{opacity:1}100%{top:86%;opacity:0}}
 @keyframes mark{from{background-size:0% 64%}}
 @keyframes draw{from{transform:scaleX(0)}}
 @keyframes pop{from{opacity:0;transform:scale(.4)}}
 @keyframes fade{from{opacity:0}}
+@keyframes tag{from{opacity:0; transform:translateY(6px) scale(.92)}}
+@keyframes circle{from{box-shadow:0 0 0 9px transparent}}
+@keyframes flag{from{color:var(--muted); background-color:transparent}}
+@keyframes hl{from{background-size:0% 50%}}
 @keyframes stamp{from{opacity:0;transform:rotate(-5deg) scale(1.7)}}
 @media (prefers-reduced-motion: reduce){
-  .recon *, .recon *::after{animation:none !important}
+  .demo *, .demo *::after{animation:none !important}
   .replay{display:none}
 }
 
@@ -138,21 +193,29 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 .ledger tr.lead-row td{padding-top:20px; padding-bottom:20px}
 .ledger tr.lead-row td:first-child{color:var(--blue)}
 .ledger .fact{display:block; color:var(--muted); font-size:14.5px; margin-top:4px}
+.count-n{display:inline-block; text-align:right; font-variant-numeric:tabular-nums}
 .tag{display:inline-block; font-size:13.5px; line-height:1; padding:6px 9px; border:1px solid var(--line);
   border-radius:999px; margin:0 6px 6px 0; white-space:nowrap; background:var(--surface)}
 .tag.on{border-color:var(--blue); color:var(--blue); background:var(--blue-soft)}
+.tag.on::before{content:""; display:inline-block; width:7px; height:7px; margin-right:7px; border-radius:50%; background:currentColor; vertical-align:1px}
 
 .shared{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(24px,4vw,56px); margin-top:clamp(28px,4vh,40px)}
 .shared h3{margin-bottom:.5em}
 .shared ul{margin:0; padding-left:1.1em}
 .shared li{margin:.25em 0}
 .shared p{margin:0}
+.shared ul.done{padding-left:0; list-style:none}
+.done li{position:relative; padding-left:1.7em}
+.done li::before{content:"✓"; position:absolute; left:0; top:0; width:1.2em; text-align:center; color:var(--blue); font-weight:700}
 .so{margin-top:1rem; font-weight:650}
 
-
-/* Challenges */
+/* Challenges: each risk points to its answer */
 .retos td:first-child{font-size:1.2rem; white-space:normal; width:17%}
-.retos td:nth-child(2){color:var(--muted); width:33%}
+.retos td:nth-child(2){color:var(--muted); width:33%; position:relative; padding-right:64px}
+.retos td:nth-child(2)::before{content:""; position:absolute; right:22px; top:calc(16px + .7em - 1px); width:28px; height:2px;
+  border-radius:2px; background:var(--blue); transform-origin:left}
+.retos td:nth-child(2)::after{content:""; position:absolute; right:22px; top:calc(16px + .7em - 4px); width:8px; height:8px;
+  border:solid var(--blue); border-width:2px 2px 0 0; transform:rotate(45deg)}
 .retos ul{margin:.5em 0 0; padding-left:1.1em}
 .retos li{margin:.2em 0}
 .pre-m{display:none; font-weight:650; color:var(--ink)}
@@ -160,10 +223,21 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 
 /* Layers */
 .layers-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,15rem); gap:clamp(24px,4vw,56px); align-items:start}
-.stack{display:grid; gap:10px}
-.layer{display:grid; grid-template-columns:minmax(0,14rem) minmax(0,1fr); gap:20px 32px;
+.stack{display:grid; gap:22px}
+.layer{position:relative; display:grid; grid-template-columns:minmax(0,14rem) minmax(0,1fr); gap:20px 32px;
   padding:22px 24px; border:1px solid var(--line); border-radius:14px; background:var(--surface)}
 .layer.common{border-color:var(--blue); background:var(--blue-soft)}
+/* Connectors: the apps above and the team below plug into the common layer */
+.layer.common::before,.layer.common::after{content:""; position:absolute; left:12%; right:12%; height:22px; pointer-events:none;
+  background-image:linear-gradient(90deg,
+    transparent calc(10% - 1px), var(--blue-line) calc(10% - 1px) calc(10% + 1px),
+    transparent calc(10% + 1px) calc(30% - 1px), var(--blue-line) calc(30% - 1px) calc(30% + 1px),
+    transparent calc(30% + 1px) calc(50% - 1px), var(--blue-line) calc(50% - 1px) calc(50% + 1px),
+    transparent calc(50% + 1px) calc(70% - 1px), var(--blue-line) calc(70% - 1px) calc(70% + 1px),
+    transparent calc(70% + 1px) calc(90% - 1px), var(--blue-line) calc(90% - 1px) calc(90% + 1px),
+    transparent calc(90% + 1px))}
+.layer.common::before{bottom:100%; margin-bottom:1px; transform-origin:bottom}
+.layer.common::after{top:100%; margin-top:1px; transform-origin:top}
 .layer p{margin:.35em 0 0; color:var(--muted); font-size:16px}
 .layer ul{margin:0; padding:0; list-style:none; font-size:16.5px}
 .layer li{margin:0 0 .45em}
@@ -174,40 +248,50 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 .aside{font-size:16.5px; line-height:1.5; padding-left:18px; border-left:2px solid var(--line)}
 .aside p{margin:0}
 
-/* Roadmap */
+/* Roadmap: a time line that stops at the gate and only continues once it opens */
 .road{display:grid; gap:12px 14px;
   grid-template-columns:110px minmax(0,.8fr) minmax(0,1.25fr) 44px minmax(0,1.25fr);
   grid-template-rows:auto auto auto auto auto auto}
-.rh{grid-row:1; font-weight:650; font-size:16px; padding-bottom:6px; border-bottom:1px solid var(--ink)}
+.rh{grid-row:1; font-weight:650; font-size:16px; padding-bottom:8px; border-bottom:1px solid var(--line)}
 .lane{grid-column:1; align-self:center; font-weight:650; font-size:16px}
 .c-d{grid-column:2} .c-1{grid-column:3} .c-2{grid-column:5}
 .l-a{grid-row:2} .l-c{grid-row:3} .l-t{grid-row:4} .l-i{grid-row:5}
 .it{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:16px; line-height:1.35}
 .it .pre{display:none; color:var(--muted)}
-.gate{grid-column:4; grid-row:1 / 6; display:flex; flex-direction:column; align-items:center}
-.gate .dia{width:20px; height:20px; margin-top:2px; transform:rotate(45deg); border:2px solid var(--blue); background:var(--blue-soft); flex:none}
-.gate .rail{flex:1; width:0; border-left:2px dashed var(--blue); margin-top:6px}
+.track{grid-row:1; align-self:end; height:2px; margin-bottom:-1px; background:var(--blue); border-radius:2px; transform-origin:left; z-index:1}
+.track-a{grid-column:2 / 5; margin-right:22px}
+.track-b{grid-column:4 / 6; margin-left:22px}
+.gate-dia{grid-column:4; grid-row:1; align-self:end; justify-self:center; position:relative; z-index:2;
+  width:20px; height:20px; margin-bottom:-10px; transform:rotate(45deg);
+  border:2px solid var(--blue); background:var(--paper); box-shadow:inset 0 0 0 20px var(--blue-soft)}
+.gate-dia::after{content:""; position:absolute; inset:-8px; border:2px solid var(--blue); opacity:0; pointer-events:none}
+.gate-rail{grid-column:4; grid-row:2 / 6; justify-self:center; width:0; margin-top:8px; border-left:2px dashed var(--blue); transform-origin:top}
 .gate-txt{grid-column:3 / 6; grid-row:6; text-align:center; padding-top:6px; font-size:16px}
 .gate-txt b{display:block; color:var(--blue); margin-bottom:2px}
 .gate-txt span{display:block}
 
-/* Decisions */
+/* Decisions: still open, so each one gets an empty box */
 .decide{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 clamp(24px,5vw,72px); margin:0}
 .decide div{padding:22px 0; border-top:1px solid var(--line)}
-.decide dt{font-size:1.45rem; font-weight:700; letter-spacing:-.015em}
-.decide dd{margin:.35em 0 0; color:var(--muted); max-width:38ch}
+.decide dt{display:flex; align-items:center; gap:.55em; font-size:1.45rem; font-weight:700; letter-spacing:-.015em}
+.decide dt::before{content:""; flex:none; width:.7em; height:.7em; border:2px solid var(--blue); border-radius:5px; background:var(--surface)}
+.decide dd{margin:.35em 0 0 calc((.7em + .55em) * 1.45); color:var(--muted); max-width:38ch}
 
 /* Role */
-
 .role ul{margin:1.2rem 0 0; padding-left:1.1em; font-size:1.1rem}
 .role li{margin:.35em 0}
 .price{margin-top:2rem; padding:22px 24px; border-radius:14px; border:1px solid var(--blue); background:var(--blue-soft); font-size:1.15rem; line-height:1.5}
 .price p{margin:0}
-.sign{margin-top:2rem; font-size:1.1rem}
-.foot{margin-top:3rem; font-size:.9rem; color:var(--muted)}
+.sign{margin-top:2rem; font-size:1.1rem; max-width:60ch}
+.foot{margin:0; font-size:.9rem; color:var(--muted)}
+.foot-row{display:flex; justify-content:space-between; align-items:baseline; gap:12px 24px; flex-wrap:wrap; margin-top:3rem}
+.totop{font-size:.9rem; color:var(--muted); text-decoration:none; border-bottom:1px solid var(--line); padding-bottom:1px}
+.totop:hover{color:var(--blue); border-color:var(--blue)}
 
 /* International */
 .intl{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(24px,4vw,64px)}
+.intl > div{padding-top:18px; border-top:2px solid var(--ink)}
+.intl > div:first-child{border-top-color:var(--blue)}
 .intl h3{margin-bottom:.6em}
 .intl ul{margin:0; padding-left:1.1em}
 .intl li{margin:.45em 0}
@@ -227,10 +311,9 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 .price ul{margin:0; padding-left:1.1em}
 .price li{margin:.3em 0}
 
-
 /* Presenter controls */
 .ctrl{display:flex; align-items:center; gap:14px; margin-top:1.6rem; font-size:14px; color:var(--muted); flex-wrap:wrap}
-.ctrl button{font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:7px 14px; cursor:pointer}
+.ctrl button{font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:7px 14px; cursor:pointer; transition:border-color .15s}
 .ctrl button:hover{border-color:var(--blue)}
 @media (hover:none){ .ctrl{display:none} }
 .progress{position:fixed; top:0; left:0; right:0; height:3px; z-index:10; pointer-events:none}
@@ -247,11 +330,17 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 
 /* Motion: only when JS is on and the reader has not asked for less motion */
 @media (prefers-reduced-motion: no-preference){
-  .js .rv{opacity:0; transform:translateY(16px); transition:opacity .55s ease, transform .6s cubic-bezier(.2,.8,.2,1); transition-delay:calc(var(--i,0) * 110ms + 80ms)}
+  .js .rv{opacity:0; transform:translateY(16px); transition:opacity .55s ease, transform .6s var(--ease); transition-delay:calc(var(--i,0) * 110ms + 80ms)}
   .js .in .rv{opacity:1; transform:none}
+
+  .js .w{opacity:0; transform:translateY(.4em); transition:opacity .5s ease, transform .75s var(--ease); transition-delay:calc(var(--w) * 70ms + 150ms)}
+  .js .in .w{opacity:1; transform:none}
 
   .js .hl{background-size:0% 55%; transition:background-size .8s cubic-bezier(.3,.7,.2,1) .7s}
   .js .in .hl{background-size:100% 55%}
+
+  .tag.on::before{animation:live 2.4s ease-out infinite}
+  @keyframes live{0%{box-shadow:0 0 0 0 var(--blue-line)} 70%,100%{box-shadow:0 0 0 6px transparent}}
 
   .js .ledger tbody tr{opacity:0; transform:translateY(10px); transition:opacity .45s ease, transform .5s ease}
   .js .in .ledger tbody tr{opacity:1; transform:none}
@@ -260,11 +349,53 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
   .js .ledger tbody tr:nth-child(3){transition-delay:.54s}
   .js .ledger tbody tr:nth-child(4){transition-delay:.66s}
 
+  .js .done li::before{opacity:0; transform:scale(.3); transition:opacity .25s ease, transform .35s cubic-bezier(.2,1.6,.4,1)}
+  .js .in .done li::before{opacity:1; transform:none}
+  .js .done li:nth-child(1)::before{transition-delay:1.05s}
+  .js .done li:nth-child(2)::before{transition-delay:1.25s}
+
+  /* Risk, then the arrow, then the proposal, one row at a time */
+  .js .retos tbody tr:nth-child(1){transition-delay:.3s}
+  .js .retos tbody tr:nth-child(2){transition-delay:1s}
+  .js .retos tbody tr:nth-child(3){transition-delay:1.7s}
+  .js .retos td:nth-child(2)::before{transform:scaleX(0); transition:transform .35s var(--ease)}
+  .js .retos td:nth-child(2)::after{opacity:0; transition:opacity .2s ease}
+  .js .retos td:nth-child(3){opacity:0; transform:translateX(-8px); transition:opacity .5s ease, transform .5s var(--ease)}
+  .js .in .retos td:nth-child(2)::before{transform:none}
+  .js .in .retos td:nth-child(2)::after{opacity:1}
+  .js .in .retos td:nth-child(3){opacity:1; transform:none}
+  .js .retos tr:nth-child(1) td:nth-child(2)::before{transition-delay:.6s}
+  .js .retos tr:nth-child(1) td:nth-child(2)::after{transition-delay:.85s}
+  .js .retos tr:nth-child(1) td:nth-child(3){transition-delay:.8s}
+  .js .retos tr:nth-child(2) td:nth-child(2)::before{transition-delay:1.3s}
+  .js .retos tr:nth-child(2) td:nth-child(2)::after{transition-delay:1.55s}
+  .js .retos tr:nth-child(2) td:nth-child(3){transition-delay:1.5s}
+  .js .retos tr:nth-child(3) td:nth-child(2)::before{transition-delay:2s}
+  .js .retos tr:nth-child(3) td:nth-child(2)::after{transition-delay:2.25s}
+  .js .retos tr:nth-child(3) td:nth-child(3){transition-delay:2.2s}
+
+  /* The stack builds from the team up, then the common layer connects everything */
   .js .stack .layer{opacity:0; transform:translateY(34px); transition:opacity .5s ease, transform .7s cubic-bezier(.2,.9,.2,1)}
   .js .in .stack .layer{opacity:1; transform:none}
   .js .stack .layer:nth-child(3){transition-delay:.25s}
   .js .stack .layer:nth-child(2){transition-delay:.55s}
   .js .stack .layer:nth-child(1){transition-delay:.85s}
+  .js .stack .layer.common::before,.js .stack .layer.common::after{transform:scaleY(0); transition:transform .45s var(--ease) 1.4s}
+  .js .in .stack .layer.common::before,.js .in .stack .layer.common::after{transform:none}
+  .js .in .stack .layer.common{animation:glow 1.2s ease-out 1.75s both}
+  .js .in .layer.common .chips li{animation:chip .9s ease both}
+  .js .in .layer.common .chips li:nth-child(1){animation-delay:1.85s}
+  .js .in .layer.common .chips li:nth-child(2){animation-delay:1.97s}
+  .js .in .layer.common .chips li:nth-child(3){animation-delay:2.09s}
+  .js .in .layer.common .chips li:nth-child(4){animation-delay:2.21s}
+  .js .in .layer.common .chips li:nth-child(5){animation-delay:2.33s}
+  @keyframes glow{from{box-shadow:0 0 0 0 var(--blue-line)} to{box-shadow:0 0 0 16px transparent}}
+  @keyframes chip{40%{border-color:var(--blue); background-color:var(--blue-soft); color:var(--blue)}}
+
+  .js .intl > div{opacity:0; transform:translateY(14px); transition:opacity .5s ease, transform .6s var(--ease)}
+  .js .in .intl > div{opacity:1; transform:none}
+  .js .intl > div:nth-child(1){transition-delay:.3s}
+  .js .intl > div:nth-child(2){transition-delay:.5s}
 
   .js .road .rh,.js .road .it,.js .road .lane,.js .gate-txt{opacity:0; transform:translateY(10px); transition:opacity .45s ease, transform .5s ease}
   .js .in .road .rh,.js .in .road .it,.js .in .road .lane,.js .in .gate-txt{opacity:1; transform:none}
@@ -272,13 +403,25 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
   .js .road .c-d{transition-delay:.35s}
   .js .road .c-1{transition-delay:.7s}
   .js .road .c-1.l-c{transition-delay:.8s} .js .road .c-1.l-t{transition-delay:.9s} .js .road .c-1.l-i{transition-delay:1s}
-  .js .gate .dia{opacity:0; transform:rotate(45deg) scale(.3); transition:opacity .3s ease 1.15s, transform .4s cubic-bezier(.2,1.6,.4,1) 1.15s}
-  .js .in .gate .dia{opacity:1; transform:rotate(45deg)}
-  .js .gate .rail{transform:scaleY(0); transform-origin:top; transition:transform .7s ease 1.35s}
-  .js .in .gate .rail{transform:none}
-  .js .gate-txt{transition-delay:1.9s}
-  .js .road .c-2{transition-delay:2.2s}
-  .js .road .c-2.l-c{transition-delay:2.3s} .js .road .c-2.l-i{transition-delay:2.4s}
+  .js .road .track{transform:scaleX(0)}
+  .js .in .road .track{transform:none}
+  .js .road .track-a{transition:transform 1.05s cubic-bezier(.45,0,.2,1) .3s}
+  .js .road .track-b{transition:transform .8s cubic-bezier(.45,0,.2,1) 2.15s}
+  .js .road .gate-dia{opacity:0; transform:rotate(45deg) scale(.3); transition:opacity .3s ease 1.35s, transform .4s cubic-bezier(.2,1.6,.4,1) 1.35s}
+  .js .in .road .gate-dia{opacity:1; transform:rotate(45deg)}
+  .js .in .road .gate-dia::after{animation:ring .8s ease-out 1.7s both}
+  .js .road .gate-rail{transform:scaleY(0); transition:transform .7s ease 1.5s}
+  .js .in .road .gate-rail{transform:none}
+  .js .gate-txt{transition-delay:1.85s}
+  .js .road .c-2{transition-delay:2.35s}
+  .js .road .c-2.l-c{transition-delay:2.45s} .js .road .c-2.l-i{transition-delay:2.55s}
+
+  .js .decide > div{opacity:0; transform:translateY(12px); transition:opacity .45s ease, transform .55s var(--ease)}
+  .js .in .decide > div{opacity:1; transform:none}
+  .js .decide > div:nth-child(1){transition-delay:.25s}
+  .js .decide > div:nth-child(2){transition-delay:.37s}
+  .js .decide > div:nth-child(3){transition-delay:.49s}
+  .js .decide > div:nth-child(4){transition-delay:.61s}
 
   .js .nameplate{opacity:0; transform:rotate(-7deg) scale(1.4); transition:opacity .15s ease .3s, transform .55s cubic-bezier(.2,1.5,.35,1) .3s}
   .js .in .nameplate{opacity:1; transform:rotate(-1deg)}
@@ -288,20 +431,28 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 
 /* Section nav */
 .nav{position:fixed; right:18px; top:50%; transform:translateY(-50%); z-index:5;
-  display:flex; flex-direction:column; gap:6px}
-.nav a{display:flex; align-items:center; justify-content:flex-end; gap:10px; padding:4px 0;
+  display:flex; flex-direction:column; gap:4px}
+.nav a{display:flex; align-items:center; justify-content:flex-end; gap:10px; padding:6px 0;
   text-decoration:none; color:var(--muted); font-size:13px}
 .nav a span{opacity:0; transition:opacity .15s}
 .nav a::after{content:""; width:14px; height:2px; background:var(--line); border-radius:2px; transition:width .2s, background .2s}
 .nav a:hover span,.nav a:focus-visible span{opacity:1}
+.nav a:hover::after{background:var(--muted)}
 .nav a[aria-current="true"]::after{width:26px; background:var(--blue)}
 .nav a[aria-current="true"]{color:var(--ink)}
+@media (min-width:1600px){ .nav a[aria-current="true"] span{opacity:1} }
 
 /* Responsive */
 @media (max-width:1000px){
   .nav{display:none}
 }
 @media (max-width:900px){
+  .hero::before{
+    background:
+      radial-gradient(ellipse 80% 40% at 50% 72%, var(--blue-soft), transparent 70%),
+      radial-gradient(circle, var(--line) 1px, transparent 1.5px) 0 0 / 24px 24px;
+    -webkit-mask-image:radial-gradient(ellipse 95% 45% at 50% 72%, #000 25%, transparent 78%);
+            mask-image:radial-gradient(ellipse 95% 45% at 50% 72%, #000 25%, transparent 78%)}
   .hero .wrap{grid-template-columns:1fr}
   h1{max-width:16ch}
   .layers-grid{grid-template-columns:1fr}
@@ -311,6 +462,7 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 @media (max-width:760px){
   body{font-size:17px}
   .recon{grid-template-columns:minmax(0,.9fr) 18px minmax(0,1.1fr); grid-template-rows:auto repeat(4,minmax(58px,auto)) auto; font-size:13.5px}
+  .role-tag{margin-right:6px; font-size:10.5px; padding:4px 7px}
   .po small{font-size:11px}
   .stamp{font-size:12px; padding:5px 9px}
   .al{font-size:12px; margin:0 4px; padding:0 5px}
@@ -320,18 +472,49 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
   .ledger tr{display:block; padding:14px 0; border-bottom:1px solid var(--line)}
   .ledger td, .ledger tr.lead-row td{display:block; padding:3px 0; border:0}
   .ledger td:first-child{white-space:normal; font-size:1.1rem}
+  .retos td:nth-child(2){padding-right:0}
+  .retos td:nth-child(2)::before,.retos td:nth-child(2)::after{display:none}
   .decide{grid-template-columns:1fr}
   .pre-m{display:inline}
   .intl,.role-cols{grid-template-columns:1fr}
   .nameplate{padding:18px 20px 20px}
   .retos td:first-child,.retos td:nth-child(2){width:auto}
   .road{display:block}
-  .road .lane,.road .gate{display:none}
+  .road .lane,.road .track,.road .gate-dia,.road .gate-rail{display:none}
   .road .rh{margin:22px 0 10px}
   .road .rh:first-child{margin-top:0}
   .road .it{margin-bottom:10px}
   .it .pre{display:inline}
   .gate-txt{text-align:left; margin:18px 0 4px; padding:14px 16px; border:1px dashed var(--blue); border-radius:10px}
+}
+
+/* Print / Save as PDF: one slide per landscape page, everything already in place */
+@media print{
+  @page{size:A4 landscape; margin:12mm}
+  :root{
+    color-scheme:light;
+    --paper:#FFFFFF; --surface:#FFFFFF; --ink:#1A2332; --muted:#5A6576; --line:#D7DBE1;
+    --blue:#2B4BD1; --blue-soft:rgba(43,75,209,.08); --blue-line:rgba(43,75,209,.35); --blue-mark:rgba(43,75,209,.2);
+    --carbon:#FBF3CC; --carbon-edge:#E6D893; --mark:rgba(240,206,58,.55);
+    --warn:#B4530C; --warn-soft:rgba(217,119,6,.13); --lift:none;
+  }
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  html{scroll-snap-type:none}
+  body{font-size:13pt}
+  .slide{min-height:auto; display:block; padding:0; border:0 !important; break-after:page}
+  .slide:last-child{break-after:auto}
+  .hero::before,.nav,.progress,.ctrl,.replay,.totop{display:none !important}
+  .rv,.w,.ledger tbody tr,.retos td,.stack .layer,.intl > div,.road .rh,.road .it,.road .lane,.road .track,.road .gate-rail,.gate-txt,.decide > div{
+    opacity:1 !important; transform:none !important; transition:none !important; animation:none !important}
+  .road .gate-dia{opacity:1 !important; transform:rotate(45deg) !important; transition:none !important}
+  .nameplate{opacity:1 !important; transform:rotate(-1deg) !important; transition:none !important}
+  .retos td:nth-child(2)::before{transform:none !important}
+  .retos td:nth-child(2)::after{opacity:1 !important}
+  .done li::before{opacity:1 !important; transform:none !important}
+  .stack .layer.common::before,.stack .layer.common::after{transform:none !important}
+  .hl{background-size:100% 55% !important; transition:none !important}
+  .demo *,.demo *::after,.tag.on::before,.chips li,.layer.common{animation:none !important}
+  .ledger tr,.layer,.it,.decide > div,.price{break-inside:avoid}
 }
 </style>
 </head>
@@ -354,19 +537,21 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 <section class="slide hero" id="inicio">
   <div class="wrap">
     <div class="rv" style="--i:0">
-      <h1>IA en IM: propuesta para 2027</h1>
+      <h1><span class="w" style="--w:0">IA</span> <span class="w" style="--w:1">en</span> <span class="w" style="--w:2">IM:</span> <span class="w" style="--w:3">propuesta</span> <span class="w" style="--w:4">para</span> <span class="w accent" style="--w:5">2027</span></h1>
       <p class="lede">Cómo organizaría la IA en IM el año que viene.</p>
       <p class="meta">Héctor Rodríguez, noviembre de 2026.</p>
       <div class="ctrl">
         <button type="button" id="fs">Pantalla completa</button>
-        <span>Pulsa las flechas ← y → para avanzar</span>
+        <span>Pulsa las flechas <kbd>←</kbd> y <kbd>→</kbd> para avanzar</span>
       </div>
     </div>
 
-    <figure style="margin:0">
-      <div class="recon play" id="recon" role="img" aria-label="Ejemplo: la IA lee un albarán de frutas y verduras y Business Central lo concilia línea a línea con el pedido de compra.">
+    <figure class="demo play" id="demo">
+      <div class="recon" role="img" aria-label="Ejemplo: la IA lee un albarán de frutas y verduras y Business Central lo concilia línea a línea con el pedido de compra.">
         <div class="paper" aria-hidden="true"><div class="scan"></div></div>
         <div class="erp" aria-hidden="true"></div>
+        <span class="role-tag t-ia" aria-hidden="true">IA transcribe</span>
+        <span class="role-tag t-erp" aria-hidden="true">ERP decide</span>
 
         <div class="h-al" aria-hidden="true">Albarán 2381<small>Hortofrutícola del Miño</small></div>
         <div class="h-po" aria-hidden="true">Pedido de compra<small>Business Central</small></div>
@@ -391,8 +576,8 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
         <div class="f-po" aria-hidden="true"><span class="stamp">Recepción conciliada</span></div>
       </div>
       <figcaption class="claim-row">
-        <p class="claim">La IA transcribe y el ERP decide.</p>
-        <p class="src">Así funciona Smart Receiving en producción. <button class="replay" type="button" id="replay">Ver otra vez</button></p>
+        <p class="claim">La IA <mark class="m-ia">transcribe</mark> y el ERP <mark class="m-erp">decide</mark>.</p>
+        <p class="src">Así funciona Smart Document Reception en producción. <button class="replay" type="button" id="replay">Ver otra vez</button></p>
       </figcaption>
     </figure>
   </div>
@@ -401,6 +586,7 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 <section class="slide" id="donde-estamos">
   <div class="wrap">
     <div class="head rv" style="--i:0">
+      <p class="eyebrow" aria-hidden="true">02 <span>/ 08</span></p>
       <h2>Dónde estamos</h2>
       <p class="lede">Ya tenemos <mark class="hl">cuatro iniciativas de IA en marcha</mark>, cada una por su lado.</p>
     </div>
@@ -409,8 +595,8 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
       <thead><tr><th>Iniciativa</th><th>Qué hace</th><th>Quién</th><th>Estado</th></tr></thead>
       <tbody>
         <tr class="lead-row">
-          <td>Smart Receiving</td>
-          <td>Lee albaranes con IA y los concilia con el pedido de compra.<span class="fact">Más de 100 versiones y más de 400 pruebas automáticas desde enero.</span></td>
+          <td>Smart Document Reception</td>
+          <td>Lee albaranes con IA y los concilia con el pedido de compra.<span class="fact">Más de <span class="count" data-to="100">100</span> versiones y más de <span class="count" data-to="400">400</span> pruebas automáticas desde enero.</span></td>
           <td>Héctor, con el equipo en la app móvil</td>
           <td><span class="tag on">En producción</span><span class="tag">AppSource en diciembre</span></td>
         </tr>
@@ -438,9 +624,9 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
     <div class="shared rv" style="--i:3">
       <div>
         <h3>Lo que ya hemos decidido</h3>
-        <ul>
+        <ul class="done">
           <li>Todos los programadores y arquitectos vamos a trabajar con Claude.</li>
-          <li>Smart Receiving pasa a BYOK (cada cliente pone sus propias claves de IA). La rama se sube la semana que viene.</li>
+          <li>Smart Document Reception pasa a BYOK (cada cliente pone sus propias claves de IA). La rama se sube la semana que viene.</li>
         </ul>
       </div>
       <div>
@@ -454,6 +640,7 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 <section class="slide" id="que-resolver">
   <div class="wrap">
     <div class="head rv" style="--i:0">
+      <p class="eyebrow" aria-hidden="true">03 <span>/ 08</span></p>
       <h2>Qué tenemos que resolver</h2>
       <p class="lede">Más allá del día a día, veo tres temas.</p>
     </div>
@@ -484,6 +671,7 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 <section class="slide" id="planteamiento">
   <div class="wrap">
     <div class="head rv" style="--i:0">
+      <p class="eyebrow" aria-hidden="true">04 <span>/ 08</span></p>
       <h2>Cómo lo plantearía</h2>
       <p class="lede">Como somos ISV, lo importante es que la IA llegue a todas nuestras apps <mark class="hl">sin empezar de cero en cada una</mark>.</p>
     </div>
@@ -494,7 +682,7 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
           <div><h3>Apps en AppSource</h3><p>Lo que vendemos.</p></div>
           <div>
             <ul>
-              <li><b>Smart Receiving:</b> el módulo de facturas y bajar el coste de IA por documento. Microsoft ya tiene su propio agente de facturas, así que el nuestro tiene que aprovechar lo que él no tiene: el albarán y el pedido ya conciliados.</li>
+              <li><b>Smart Document Reception:</b> el módulo de facturas y bajar el coste de IA por documento. Microsoft ya tiene su propio agente de facturas, así que el nuestro tiene que aprovechar lo que él no tiene: el albarán y el pedido ya conciliados.</li>
               <li><b>BOM por recetas:</b> dentro de otra app de IM o por su cuenta, según lo que diga el mercado.</li>
               <li><b>El resto del catálogo:</b> ir metiendo IA en las apps que ya vendemos.</li>
             </ul>
@@ -540,17 +728,18 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 <section class="slide" id="internacional">
   <div class="wrap">
     <div class="head rv" style="--i:0">
+      <p class="eyebrow" aria-hidden="true">05 <span>/ 08</span></p>
       <h2>La salida internacional</h2>
-      <p class="lede">Es algo que IM lleva tiempo queriendo hacer. Con Smart Receiving en AppSource tenemos <mark class="hl">por primera vez un producto de IA</mark> a la vista de clientes de todo el mundo.</p>
+      <p class="lede">Es algo que IM lleva tiempo queriendo hacer. Con Smart Document Reception en AppSource tenemos <mark class="hl">por primera vez un producto de IA</mark> a la vista de clientes de todo el mundo.</p>
     </div>
 
-    <div class="intl rv" style="--i:1">
+    <div class="intl">
       <div>
         <h3>Lo que la IA facilita</h3>
         <ul>
           <li>Traducir la interfaz y la documentación, y mantenerlas al día con cada versión.</li>
-          <li>Un asistente de ayuda que conteste en el idioma del usuario. El de Smart Receiving ya se alimenta de la documentación.</li>
-          <li>Leer albaranes y facturas de otros países. Los prompts de Smart Receiving ya están en inglés.</li>
+          <li>Un asistente de ayuda que conteste en el idioma del usuario. El de Smart Document Reception ya se alimenta de la documentación.</li>
+          <li>Leer albaranes y facturas de otros países. Los prompts de Smart Document Reception ya están en inglés.</li>
         </ul>
       </div>
       <div>
@@ -568,23 +757,27 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 <section class="slide" id="calendario">
   <div class="wrap">
     <div class="head rv" style="--i:0">
+      <p class="eyebrow" aria-hidden="true">06 <span>/ 08</span></p>
       <h2>Calendario</h2>
       <p class="lede">La segunda mitad del año depende de tener antes dos cosas: la capa multimodelo funcionando y tiempo reservado para coordinar.</p>
     </div>
 
     <div class="road">
       <div class="rh c-d">Diciembre de 2026</div>
-      <div class="it l-a c-d"><span class="pre">Apps: </span>Smart Receiving en AppSource</div>
-      <div class="it l-c c-d"><span class="pre">Capa común: </span>BYOK en Smart Receiving</div>
+      <div class="it l-a c-d"><span class="pre">Apps: </span>Smart Document Reception en AppSource</div>
+      <div class="it l-c c-d"><span class="pre">Capa común: </span>BYOK en Smart Document Reception</div>
       <div class="it l-t c-d"><span class="pre">Equipo: </span>Claude para todo el equipo técnico</div>
 
       <div class="rh c-1">Enero a junio de 2027</div>
       <div class="it l-a c-1"><span class="pre">Apps: </span>Módulo de facturas y decidir dónde va BOM por recetas</div>
       <div class="it l-c c-1"><span class="pre">Capa común: </span>Capa multimodelo con pruebas sobre casos reales</div>
       <div class="it l-t c-1"><span class="pre">Equipo: </span>Método común, empezando por el MVP de recetas</div>
-      <div class="it l-i c-1"><span class="pre">Internacional: </span>Smart Receiving en inglés: interfaz, documentación y asistente</div>
+      <div class="it l-i c-1"><span class="pre">Internacional: </span>Smart Document Reception en inglés: interfaz, documentación y asistente</div>
 
-      <div class="gate" aria-hidden="true"><div class="dia"></div><div class="rail"></div></div>
+      <div class="track track-a" aria-hidden="true"></div>
+      <div class="track track-b" aria-hidden="true"></div>
+      <div class="gate-dia" aria-hidden="true"></div>
+      <div class="gate-rail" aria-hidden="true"></div>
       <div class="gate-txt">
         <b>Antes de pasar a la segunda mitad</b>
         <span>Capa multimodelo funcionando.</span>
@@ -607,10 +800,11 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 <section class="slide" id="decisiones">
   <div class="wrap">
     <div class="head rv" style="--i:0">
+      <p class="eyebrow" aria-hidden="true">07 <span>/ 08</span></p>
       <h2>Lo que tendríais que decidir</h2>
       <p class="lede">Para poder arrancar en enero.</p>
     </div>
-    <dl class="decide rv" style="--i:1">
+    <dl class="decide">
       <div><dt>Prioridades</dt><dd>En qué iniciativas seguimos, dónde va BOM por recetas y qué peso tiene la IA en el plan de producto.</dd></div>
       <div><dt>Personas</dt><dd>Quién dedica tiempo a la IA y cuánto.</dd></div>
       <div><dt>Inversión</dt><dd>Cuánto ponemos en la capa común y cómo evitamos que suba el coste del BYOK a los clientes.</dd></div>
@@ -621,6 +815,7 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 
 <section class="slide role" id="propuesta">
   <div class="wrap">
+    <p class="eyebrow rv" style="--i:0" aria-hidden="true">08 <span>/ 08</span></p>
     <div class="nameplate">
       <p class="np-label">Propuesta de rol</p>
       <p class="np-name">Héctor Rodríguez</p>
@@ -650,12 +845,15 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
       <ul>
         <li>Que el rol y el título sean oficiales desde enero.</li>
         <li>Tiempo reservado cada semana para coordinar, aparte del desarrollo.</li>
-        <li>Vuestro visto bueno explícito para usar las marcas de IM y de nuestros productos en mis publicaciones, y para aparecer como autor técnico de hitos como la salida de Smart Receiving a AppSource.</li>
+        <li>Vuestro visto bueno explícito para usar las marcas de IM y de nuestros productos en mis publicaciones, y para aparecer como autor técnico de hitos como la salida de Smart Document Reception a AppSource.</li>
         <li>Que en la revisión de febrero el sueldo se ajuste al nuevo rol.</li>
       </ul>
     </div>
-    <p class="sign rv" style="--i:4">Lo hablamos la semana que viene.<br>Héctor</p>
-    <p class="foot">Documento interno de IM Projects, noviembre de 2026.</p>
+    <p class="sign rv" style="--i:4">Os lo comparto para que podáis tenerlo en cuenta al definir 2027. Cuando lo hayáis visto, me gustaría comentarlo con vosotros.<br>Héctor</p>
+    <div class="foot-row">
+      <p class="foot">Documento interno de IM Projects, noviembre de 2026.</p>
+      <a class="totop" href="#inicio">Volver al inicio ↑</a>
+    </div>
   </div>
 </section>
 
@@ -663,66 +861,117 @@ h3{font-size:1.25rem; line-height:1.2; letter-spacing:-.01em}
 
 <script>
 (function(){
-  // Replay the reconciliation
-  var recon = document.getElementById('recon');
-  var btn = document.getElementById('replay');
-  if (btn && recon) btn.addEventListener('click', function(){
-    recon.classList.remove('play'); void recon.offsetWidth; recon.classList.add('play');
+  var root = document.documentElement;
+  var motion = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
+  var printing = false;
+
+  // Replay the reconciliation: paper, ERP check and the claim play together
+  var demo = document.getElementById('demo');
+  var replay = document.getElementById('replay');
+  if (demo && replay) replay.addEventListener('click', function(){
+    demo.classList.remove('play'); void demo.offsetWidth; demo.classList.add('play');
   });
 
+  // Count-up figures. Screen readers get the final number; the moving one is decorative.
+  var counters = Array.prototype.slice.call(document.querySelectorAll('.count'));
+  counters.forEach(function(el){
+    var txt = el.textContent;
+    var vis = document.createElement('span');
+    vis.className = 'count-n'; vis.setAttribute('aria-hidden', 'true');
+    vis.textContent = txt;
+    var sr = document.createElement('span');
+    sr.className = 'sr'; sr.textContent = txt;
+    el.textContent = ''; el.appendChild(vis); el.appendChild(sr);
+  });
+  function countUp(scope){
+    if (!motion) return;
+    Array.prototype.forEach.call(scope.querySelectorAll('.count'), function(el){
+      var n = el.querySelector('.count-n'), to = +el.getAttribute('data-to');
+      // Hold the final width while counting so the sentence does not reflow
+      n.style.minWidth = n.getBoundingClientRect().width + 'px';
+      n.textContent = '0';
+      setTimeout(function(){
+        var t0;
+        function step(t){
+          if (printing) return;
+          if (t0 === undefined) t0 = t;
+          var p = Math.min(1, (t - t0) / 1400);
+          n.textContent = Math.round(to * (1 - Math.pow(1 - p, 4)));
+          if (p < 1) requestAnimationFrame(step); else n.style.minWidth = '';
+        }
+        requestAnimationFrame(step);
+      }, 650);
+    });
+  }
+
   // Reveal each slide once as it comes into view
+  function reveal(s){
+    if (s.classList.contains('in')) return;
+    s.classList.add('in');
+    countUp(s);
+  }
   if ('IntersectionObserver' in window){
     var seen = new IntersectionObserver(function(entries){
-      entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); seen.unobserve(e.target); } });
-    }, {threshold:.18});
-    document.querySelectorAll('.slide').forEach(function(sl){ seen.observe(sl); });
+      entries.forEach(function(e){ if (e.isIntersecting){ reveal(e.target); seen.unobserve(e.target); } });
+    }, {rootMargin:'0px 0px -12% 0px'});
+    slides.forEach(function(s){ seen.observe(s); });
   } else {
-    document.querySelectorAll('.slide').forEach(function(sl){ sl.classList.add('in'); });
+    slides.forEach(reveal);
   }
+
+  // Printing or saving as PDF: show everything in its final state
+  window.addEventListener('beforeprint', function(){
+    printing = true;
+    slides.forEach(function(s){ s.classList.add('in'); });
+    counters.forEach(function(el){ el.querySelector('.count-n').textContent = el.getAttribute('data-to'); });
+  });
+  window.addEventListener('afterprint', function(){ printing = false; });
 
   // Scroll progress
   var prog = document.getElementById('prog');
   function onScroll(){
-    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var max = root.scrollHeight - window.innerHeight;
     if (prog) prog.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ')';
   }
   window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
 
-  // Full screen for presenting
+  // Full screen for presenting (button or F key)
   var fs = document.getElementById('fs');
-  var root = document.documentElement;
+  function toggleFs(){
+    if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen();
+  }
   if (fs){
     if (!root.requestFullscreen){ fs.style.display = 'none'; }
     else {
-      fs.addEventListener('click', function(){
-        if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen();
-      });
+      fs.addEventListener('click', toggleFs);
       document.addEventListener('fullscreenchange', function(){
         fs.textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
       });
     }
   }
 
-  // Section nav state
-  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
-  var links = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
+  // Section nav state: the slide crossing the middle of the screen is the current one
   if ('IntersectionObserver' in window){
-    var io = new IntersectionObserver(function(entries){
+    var where = new IntersectionObserver(function(entries){
       entries.forEach(function(e){
-        if (e.isIntersecting){
-          links.forEach(function(a){
-            if (a.getAttribute('href') === '#' + e.target.id) a.setAttribute('aria-current','true');
-            else a.removeAttribute('aria-current');
-          });
-        }
+        if (!e.isIntersecting) return;
+        links.forEach(function(a){
+          if (a.getAttribute('href') === '#' + e.target.id) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
       });
-    }, {threshold:.5});
-    slides.forEach(function(s){ io.observe(s); });
+    }, {rootMargin:'-45% 0px -54% 0px'});
+    slides.forEach(function(s){ where.observe(s); });
   }
 
-  // Arrow keys move between slides
+  // Arrow keys move between slides; F toggles full screen
   document.addEventListener('keydown', function(e){
     if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if ((e.key === 'f' || e.key === 'F') && root.requestFullscreen){ toggleFs(); e.preventDefault(); return; }
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     var y = window.scrollY + window.innerHeight * 0.3, i = 0;
     slides.forEach(function(s, k){ if (s.offsetTop <= y) i = k; });
